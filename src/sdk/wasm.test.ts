@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { Keypair } from "@stellar/stellar-sdk";
-import { buildTimelockProposalArgs, computeWasmHash, verifyWasmHash } from "./wasm.js";
+import { buildTimelockProposalArgs, computeWasmHash, isValidWasmBinary, verifyWasmHash } from "./wasm.js";
 
 test("computeWasmHash and verifyWasmHash match SHA-256 digests", () => {
   const sample = new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00]);
@@ -24,4 +24,9 @@ test("buildTimelockProposalArgs encodes typed ScVal args", () => {
   assert.equal(args.length, 5);
   assert.equal(args[3]?.switch().name, "scvU64");
   assert.equal(args[4]?.switch().name, "scvBytes");
+});
+
+test("isValidWasmBinary detects \0asm magic header", () => {
+  assert.equal(isValidWasmBinary(new Uint8Array([0x00, 0x61, 0x73, 0x6d, 0x01])), true);
+  assert.equal(isValidWasmBinary(new Uint8Array([0x74, 0x65, 0x78, 0x74])), false);
 });

@@ -1,3 +1,8 @@
+/** Checks whether bytes start with the 4-byte WebAssembly magic header (\0asm). */
+export function isValidWasmBinary(bytes: Uint8Array): boolean {
+  return bytes.length >= 4 && bytes[0] === 0x00 && bytes[1] === 0x61 && bytes[2] === 0x73 && bytes[3] === 0x6d;
+}
+
 import crypto from "node:crypto";
 import { Address, nativeToScVal, xdr } from "@stellar/stellar-sdk";
 
