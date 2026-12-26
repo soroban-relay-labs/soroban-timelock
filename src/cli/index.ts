@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { checkDelayWindow, computeApprovalQuorum, validateOwners } from "../auth/quorum.js";
 import { computeWasmHash, verifyWasmHash } from "../sdk/wasm.js";
 
@@ -23,6 +25,12 @@ function usage(): string {
 
 function main(): void {
   const [command, ...rest] = process.argv.slice(2);
+  if (command === "--version" || command === "-v") {
+    const pkgPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../package.json");
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf-8")) as { version: string };
+    console.log(pkg.version);
+    return;
+  }
   if (!command || command === "--help" || command === "-h") {
     console.log(usage());
     return;
