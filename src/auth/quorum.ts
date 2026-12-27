@@ -64,6 +64,14 @@ export function checkDelayWindow(params: {
   now: number;
 }): DelayStatus {
   const { createdAt, eta, minDelay, now } = params;
+  if (!Number.isInteger(minDelay) || minDelay < 0) {
+    return {
+      ready: false,
+      validEta: false,
+      remainingSeconds: 0,
+      message: `minDelay (${minDelay}) must be a non-negative integer.`,
+    };
+  }
   const validEta = eta >= createdAt + minDelay;
   if (!validEta) {
     return {

@@ -26,3 +26,13 @@ test("checkDelayWindow validates minDelay and elapsed execution time", () => {
   assert.equal(checkDelayWindow({ createdAt: 100, eta: 4000, minDelay: 3600, now: 1000 }).ready, false);
   assert.equal(checkDelayWindow({ createdAt: 100, eta: 4000, minDelay: 3600, now: 4000 }).ready, true);
 });
+
+test("checkDelayWindow rejects negative or non-integer minDelay", () => {
+  for (const minDelay of [-1, 1.5, NaN, Infinity]) {
+    const status = checkDelayWindow({ createdAt: 100, eta: 4000, minDelay, now: 5000 });
+    assert.equal(status.validEta, false);
+    assert.equal(status.ready, false);
+    assert.match(status.message, /minDelay .* must be a non-negative integer/);
+  }
+  assert.equal(checkDelayWindow({ createdAt: 100, eta: 100, minDelay: 0, now: 100 }).ready, true);
+});
