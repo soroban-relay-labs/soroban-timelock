@@ -299,6 +299,40 @@ mod test {
     }
 
     #[test]
+    fn cancel_requires_owner_and_blocks_execution() {
+        let env = Env::default();
+        env.mock_all_auths();
+        let contract_id = env.register(TimelockContract, ());
+        let client = TimelockContractClient::new(&env, &contract_id);
+
+        let o1 = Address::generate(&env);
+        let o2 = Address::generate(&env);
+        let outsider = Address::generate(&env);
+        let target = Address::generate(&env);
+        let owners = vec![&env, o1.clone(), o2.clone()];
+
+        client.init(&owners, &1, &3600);
+        let id = client.propose(&o1, &target, &Symbol::new(&env, "upgrade"), &3600, &None);
+
+        // Non-owners cannot cancel, and the proposal stays pending.
+        assert_eq!(client.try_cancel(&outsider, &id), Err(Ok(Error::NotOwner)));
+        assert_eq!(client.get_proposal(&id).status, ProposalStatus::Pending);
+
+        // Any owner can cancel, and must authorize the call.
+        client.cancel(&o2, &id);
+        let auths = env.auths();
+        assert_eq!(auths.len(), 1);
+        assert_eq!(auths[0].0, o2);
+        assert_eq!(client.get_proposal(&id).status, ProposalStatus::Cancelled);
+
+        // Quorum is met and the delay has elapsed, so only the status blocks execution.
+        env.ledger().with_mut(|li| {
+            li.timestamp = 3600;
+        });
+        assert_eq!(client.try_execute(&o1, &id), Err(Ok(Error::InvalidStatus)));
+    }
+
+    #[test]
     fn init_rejects_invalid_threshold() {
         let env = Env::default();
         env.mock_all_auths();
