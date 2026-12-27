@@ -16,7 +16,7 @@ function usage(): string {
     "soroban-timelock — Multisig & WASM upgrade hash verifier for TimelockContract",
     "",
     "Commands:",
-    "  hash <wasmFile>",
+    "  hash <wasmFile> [--json]",
     "  verify <wasmFile> <expectedSha256Hex>",
     "  check-quorum --owners <addr1,addr2> --threshold <n> --approvals <n>",
     "  check-delay --created <unix> --eta <unix> --min-delay <secs> [--now <unix>]",
@@ -37,13 +37,15 @@ function main(): void {
   }
 
   if (command === "hash") {
-    const file = rest[0];
+    const file = rest.find((arg) => arg !== "--json");
     if (!file || !fs.existsSync(file)) {
       console.error("Provide an existing path to a .wasm file.");
       process.exitCode = 2;
       return;
     }
-    console.log(computeWasmHash(fs.readFileSync(file)));
+    const wasm = fs.readFileSync(file);
+    const sha256 = computeWasmHash(wasm);
+    console.log(rest.includes("--json") ? JSON.stringify({ file, sha256, bytes: wasm.length }, null, 2) : sha256);
     return;
   }
 

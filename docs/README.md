@@ -3,6 +3,7 @@
 - [Installation](install.md)
 - [Configuration](configuration.md)
 - [Architecture](architecture.md)
+- [Threat Model](THREAT_MODEL.md)
 - [Troubleshooting](troubleshooting.md)
 
 ## Modules
