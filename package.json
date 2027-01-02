@@ -26,6 +26,7 @@
     "test": "npm run build && node --test dist/**/*.test.js",
     "lint": "node scripts/lint.mjs",
     "docs:check": "node scripts/check-doc-links.mjs && node scripts/check-error-docs.mjs",
+    "docs:build": "node scripts/build-docs-site.mjs",
     "setup": "node scripts/setup.mjs",
     "contract:format": "cargo fmt --all -- --check",
     "contract:test": "cargo test -p soroban-timelock",

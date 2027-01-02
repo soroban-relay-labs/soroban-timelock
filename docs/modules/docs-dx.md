@@ -1,7 +1,11 @@
 # Module 5: Docs & DX (`module:docs-dx`)
 
 Files: `docs/`, `scripts/`, `.github/`, `.devcontainer/`.
-Checks: `npm run lint`, `npm run docs:check`, `npm run contract:format`.
+Checks: `npm run lint`, `npm run docs:check`, `npm run docs:build`, `npm run contract:format`.
+
+## Static Docs Site & GitHub Pages
+
+`scripts/build-docs-site.mjs` renders every Markdown page under `docs/` into a self-contained static site under `site/` (zero external dependencies or CDN assets) with sidebar navigation to all module pages. `.github/workflows/docs.yml` verifies `npm run docs:build` on pull requests and deploys `site/` to GitHub Pages on pushes to `main`.
 
 ## Tagged Releases
 

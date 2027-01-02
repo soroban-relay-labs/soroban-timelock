@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: 
 ## [Unreleased]
 
 ### Added
+- Static docs site builder (`scripts/build-docs-site.mjs`, `npm run docs:build`) rendering `docs/` Markdown pages to `site/` with sidebar navigation to every module page, plus GitHub Pages deployment on `main` in `.github/workflows/docs.yml`.
 - Composite GitHub Action (`action.yml`) that verifies a compiled WASM file against an expected SHA-256 using `soroban-timelock verify`, with `sha256` / `verified` outputs, documented in the README and validated in CI.
 - Initial `TimelockContract` (`init`, `propose`, `approve`, `cancel`, `execute`, `get_proposal`, `get_config`) with Rust unit tests.
 - Contract unit tests for `NotOwner` on `propose`, `approve`, and `cancel`: a rejected call uses no proposal id, adds no approval, leaves the proposal pending, and is refused before the proposal lookup.
